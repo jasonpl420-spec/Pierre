@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIERRE | Stream Anything</title>
+<style>
+:root{--bg:#080811;--panel:#121222;--panel2:#19192d;--purple:#9333ea;--pink:#d946ef;--text:#fff;--muted:#aaa9bd}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,a{font:inherit}button{cursor:pointer;border:0}header{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 5%;background:rgba(8,8,17,.97);position:sticky;top:0;z-index:10;border-bottom:1px solid #242238}
+.logo{font-size:29px;font-weight:900;letter-spacing:-1px;color:white}.logo span{color:var(--pink)}nav{display:flex;gap:22px;flex-wrap:wrap}nav a{color:#ccc;text-decoration:none;font-size:14px}nav a:hover{color:white}
+.btn{background:linear-gradient(110deg,var(--purple),var(--pink));color:white;padding:11px 19px;border-radius:7px;font-weight:bold}.btn:hover{opacity:.86}.btn.secondary{background:#302544}
+.hero{min-height:390px;display:flex;align-items:center;padding:65px 8%;background:radial-gradient(ellipse at 80% 40%,#54217b 0%,transparent 45%),linear-gradient(110deg,#10091d,#090914 65%)}
+.hero-content{max-width:650px}.hero p{color:#e0d8eb;line-height:1.7;max-width:510px;margin-bottom:25px;font-size:18px}
+.section{padding:45px 5%}.section h2{font-size:25px;margin-bottom:23px}.genre-bar{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 22px}.genre-chip{background:#201b32;color:#ddd;border:1px solid #3b3154;padding:8px 13px;border-radius:20px}.genre-chip.active{background:#7332a6;border-color:#b45be8;color:white}.progress-track{height:5px;background:#343044;border-radius:8px;margin-top:10px;overflow:hidden}.progress-fill{height:100%;background:var(--pink)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:19px}
+.card{background:var(--panel);border:1px solid #24233b;border-radius:11px;overflow:hidden;transition:.2s}.card:hover{transform:translateY(-4px);border-color:var(--purple)}
+.poster{height:220px;display:flex;align-items:center;justify-content:center;font-size:45px;font-weight:900;background:linear-gradient(145deg,#37145c,#17142c 65%,#702b85)}
+.poster.two{background:linear-gradient(145deg,#142d54,#17142c,#532b75)}.poster.three{background:linear-gradient(145deg,#5c204d,#191329,#282b61)}.poster.four{background:linear-gradient(145deg,#263e4c,#17142c,#693b79)}
+.card-info{padding:15px}.card-info h3{margin-bottom:8px}.card-info p{color:var(--muted);font-size:13px;line-height:1.5}.card-info button{margin-top:13px}.pill{display:inline-block;color:#e4b5ff;background:#34204b;padding:5px 9px;border-radius:20px;font-size:11px;margin-top:9px}
+.page{display:none;min-height:65vh}.page.active{display:block}.panel{max-width:700px;margin:42px auto;padding:30px;background:var(--panel);border:1px solid #302544;border-radius:13px}.panel h2{margin-bottom:15px}.panel p{color:var(--muted);line-height:1.7;margin-bottom:18px}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 17px;background:#090914;border:1px solid #34314b;color:white;border-radius:7px}label{font-size:13px;color:#ddd;display:block}
+.settings-group{padding:20px;background:var(--panel2);border:1px solid #302544;border-radius:10px;margin:16px 0}.settings-group h3{margin-bottom:12px}.settings-group p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.settings-row select{max-width:220px;margin:8px 0}.settings-group .btn{margin-top:8px}.danger{background:#762b3a!important}.notice{padding:14px;border:1px solid #61428b;background:#211431;border-radius:8px;color:#e6caff;line-height:1.5;margin-top:18px}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin-top:20px}.admin-card{padding:20px;background:var(--panel2);border-radius:9px;border:1px solid #302544}.admin-card p{margin-top:9px;font-size:13px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.full{grid-column:1/-1}.status{margin:12px 0;color:#e6caff;line-height:1.5}.episode-list{display:grid;gap:12px}.episode-item{padding:15px;background:var(--panel2);border:1px solid #302544;border-radius:8px}
+footer{padding:35px 5%;border-top:1px solid #242238;color:var(--muted);text-align:center;font-size:13px}footer .logo{margin-bottom:12px}
+body[data-theme="light"]{--bg:#f4f2f8;--panel:#fff;--panel2:#eeeaf5;--text:#171322;--muted:#625d70;background:var(--bg);color:var(--text)}
+body[data-theme="light"] header{background:rgba(255,255,255,.97);border-bottom-color:#ddd6e8}
+body[data-theme="light"] nav a{color:#514a60}
+body[data-theme="light"] input,body[data-theme="light"] textarea,body[data-theme="light"] select{background:#fff;color:#171322;border-color:#cfc6dc}
+body[data-theme="light"] .card{border-color:#ddd6e8}
+body[data-theme="light"] .genre-chip{background:#eee8f7;color:#352b45;border-color:#d4c8e5}
+@media(max-width:650px){header{padding:12px 4%;flex-wrap:wrap}.logo{font-size:23px}nav{gap:12px}nav a{font-size:12px}.hero{min-height:330px;padding:45px 6%}.panel{margin:25px 4%;padding:22px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">PIERRE</div>
+  <nav aria-label="Main navigation">
+    <a href="#" onclick="showPage('home');return false">Home</a>
+    <a href="#" onclick="showPage('movies');return false">Shows</a>
+    <a href="#" onclick="showPage('about');return false">About</a>
+    <a href="#" onclick="showPage('contact');return false">Contact</a>
+  </nav>
+  <button class="btn" id="accountNav" onclick="showPage('account')">Sign In</button>
+</header>
+<main>
+<section id="home" class="page active">
+  <div class="hero"><div class="hero-content">
+    <p>Discover shows, explore new stories, and find something worth watching. Your entertainment destination is Pierre.</p>
+    <button class="btn" onclick="showPage('movies')">Explore Shows</button>
+  </div></div>
+  <div class="section"><h2>Continue Watching</h2><div class="cards" id="continueWatching"><p style="color:#aaa">Sign in and start watching to build your list.</p></div></div>
+  <div class="section"><h2>Featured Entertainment</h2><div class="cards" id="featuredCards">
+    <div class="card"><div class="poster">P</div><div class="card-info"><h3>Featured Show</h3><p>Discover something new.</p><span class="pill">Featured</span></div></div>
+    <div class="card"><div class="poster two">P+</div><div class="card-info"><h3>Premium Selection</h3><p>Selected entertainment.</p><span class="pill">Premium</span></div></div>
+    <div class="card"><div class="poster three">TV</div><div class="card-info"><h3>New Series</h3><p>Find your next series.</p><span class="pill">Series</span></div></div>
+  </div></div>
+</section>
+<section id="movies" class="page"><div class="section">
+  <h2>Explore Shows & Movies</h2><p style="color:#aaa;margin-bottom:25px">Browse the entertainment available on Pierre.</p>
+  <div class="genre-bar" id="genreFilters"></div>
+  <div class="cards" id="catalog"><p style="color:#aaa">Sign in to browse available episodes, or check back soon.</p></div>
+</div></section>
+<section id="about" class="page"><div class="panel"><h2>About Pierre</h2><p>Pierre is a streaming platform for shows, series, and entertainment. Explore the catalog and discover your next favorite story.</p></div></section>
+<section id="contact" class="page"><div class="panel"><h2>Contact Pierre</h2><p>Have a question or need help? Send a message using the form below.</p>
+<form onsubmit="event.preventDefault();alert('This contact form is a preview. Connect an email or form service to receive messages.');">
+<label for="contactName">Your name</label><input id="contactName" required placeholder="Your name">
+<label for="contactEmail">Email address</label><input id="contactEmail" type="email" required placeholder="Your email">
+<label for="contactMessage">Message</label><textarea id="contactMessage" required rows="5" placeholder="Write your message"></textarea>
+<button class="btn">Send Message</button></form></div></section>
+<section id="account" class="page"><div class="panel">
+  <h2 id="accountHeading">Your Pierre Account</h2><p id="accountIntro">Sign in or create a free account to get started.</p>
+  <div id="authForms">
+    <form id="signinForm">
+      <label for="signinEmail">Email address</label><input id="signinEmail" type="email" autocomplete="email" required placeholder="Email address">
+      <label for="signinPassword">Password</label><input id="signinPassword" type="password" autocomplete="current-password" required placeholder="Password">
+      <button class="btn" type="submit">Sign In</button>
+    </form>
+    <div class="notice">New to Pierre? Create an account below.</div>
+    <form id="signupForm" style="margin-top:18px">
+      <label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="Email address">
+      <label for="signupPassword">Create password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+      <button class="btn" type="submit">Create Account</button>
+    </form>
+  </div>
+  <div id="signedInPanel" hidden>
+    <p id="signedInText"></p><button class="btn secondary" id="switchAccountButton" type="button">Switch Account</button> <button class="btn secondary" id="signoutButton" type="button">Sign Out</button>
+  </div>
+  <p class="status" id="authStatus" role="status" aria-live="polite"></p>
+</div></section>
+<section id="settings" class="page"><div class="panel">
+  <h2>Settings</h2><p>Manage your Pierre account, appearance, playback, and viewing history.</p>
+  <div class="settings-group"><h3>Account</h3><p id="settingsEmail">Sign in to manage your account.</p><div class="settings-row"><button class="btn secondary" type="button" id="settingsSwitchAccount">Switch Account</button><button class="btn secondary" type="button" id="settingsSignOut">Sign Out</button></div></div>
+  <div class="settings-group"><h3>Security</h3>
+    <form id="changePasswordForm"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter new password" required><button class="btn" type="submit">Change Password</button></form>
+    <form id="changeEmailForm" style="margin-top:18px"><label for="newEmail">Change email address</label><input id="newEmail" type="email" autocomplete="email" placeholder="New email address" required><button class="btn secondary" type="submit">Request Email Change</button></form>
+  </div>
+  <div class="settings-group"><h3>Appearance</h3><div class="settings-row"><label for="themeSetting">Website theme</label><select id="themeSetting"><option value="dark">Dark</option><option value="light">Light</option></select></div></div>
+  <div class="settings-group"><h3>Playback</h3><div class="settings-row"><label for="autoplaySetting">Autoplay videos</label><input id="autoplaySetting" type="checkbox" style="width:22px;height:22px;margin:0"></div><p>When enabled, videos may start automatically when opened. Your browser may still block autoplay.</p></div>
+  <div class="settings-group"><h3>Privacy</h3><p>Remove your saved Continue Watching progress from this Pierre account. This cannot be undone.</p><button class="btn danger" type="button" id="clearHistoryButton">Clear Continue Watching History</button></div>
+  <p class="status" id="settingsStatus" role="status" aria-live="polite"></p>
+</div></section>
+<section id="admin" class="page"><div class="section">
+  <h2>Owner Dashboard</h2><p style="color:#aaa">Manage your shows, seasons, and episode uploads.</p>
+  <div class="panel" style="margin:25px 0">
+    <h2>Create a Show</h2><form id="showForm"><label for="showTitle">Show title</label><input id="showTitle" required maxlength="120" placeholder="Show name"><label for="showDescription">Description</label><textarea id="showDescription" rows="3" placeholder="About this show"></textarea><label for="showGenre">Category</label><select id="showGenre" required><option>Action</option><option>Animation</option><option>Comedy</option><option>Documentary</option><option>Drama</option><option>Family</option><option>Horror</option><option>Romance</option><option>Sci-Fi</option><option>Thriller</option></select><button class="btn">Create Show</button></form>
+  </div>
+  <div class="panel" style="margin:25px 0">
+    <h2>Add a Season</h2><form id="seasonForm"><label for="seasonShow">Choose show</label><select id="seasonShow" required></select><label for="seasonNumber">Season number</label><input id="seasonNumber" type="number" min="1" step="1" required placeholder="1"><label for="seasonTitle">Season name (optional)</label><input id="seasonTitle" maxlength="120" placeholder="Season 1"><button class="btn">Create Season</button></form>
+  </div>
+  <div class="panel" style="margin:25px 0">
+    <h2>Upload an Episode</h2><form id="episodeForm"><label for="episodeShow">Show</label><select id="episodeShow" required></select><label for="episodeSeason">Season</label><select id="episodeSeason" required></select><label for="episodeTitle">Episode title</label><input id="episodeTitle" maxlength="120" required placeholder="Episode title"><label for="episodeNumber">Episode number</label><input id="episodeNumber" type="number" min="1" step="1" required placeholder="1"><label for="episodeDescription">Description</label><textarea id="episodeDescription" rows="3" placeholder="Episode description"></textarea><label for="episodeFile">Video file</label><input id="episodeFile" type="file" accept="video/mp4,video/webm,video/quicktime" required><button class="btn">Upload Episode</button></form><p class="status" id="uploadStatus" role="status" aria-live="polite"></p>
+  </div>
+</div></section>
+</main>
+<footer><div class="logo">PIERRE</div><p>Entertainment. Stories. Discovery.</p><p style="margin-top:12px">© 2026 Pierre. All rights reserved.</p></footer>
+
+<!-- Replace these two placeholders with the public Project URL and anon key from your Supabase project. Never put a service-role key here. -->
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+let supabaseClient = null;
+let currentUser = null;
+let currentRole = "viewer";
+let cachedShows = [];
+let cachedEpisodes = [];
+let activeGenre = "All";
+const genres = ["All","Action","Animation","Comedy","Documentary","Drama","Family","Horror","Romance","Sci-Fi","Thriller"];
+const lastProgressSave = new Map();
+
+function showPage(page) {
+  if (page === "settings" && !currentUser) page = "account";
+  document.querySelectorAll(".page").forEach(section => section.classList.remove("active"));
+  const selected = document.getElementById(page);
+  if (selected) selected.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function applyTheme(theme) {
+  const selected = theme === "light" ? "light" : "dark";
+  document.body.dataset.theme = selected;
+  const control = document.getElementById("themeSetting"); if (control) control.value = selected;
+  try { localStorage.setItem("pierreTheme", selected); } catch (_) {}
+}
+function refreshSettingsUI() {
+  const email = document.getElementById("settingsEmail");
+  if (email) email.textContent = currentUser ? `Signed in as ${currentUser.email} · Account type: ${currentRole}` : "Sign in to manage your account.";
+}
+function setStatus(id, message) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = message;
+}
+function backendConfigured() {
+  return !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
+}
+function updateAccountUI() {
+  const signedIn = Boolean(currentUser);
+  document.getElementById("accountNav").textContent = signedIn ? "My Account" : "Sign In";
+  document.getElementById("authForms").hidden = signedIn;
+  document.getElementById("signedInPanel").hidden = !signedIn;
+  document.getElementById("accountHeading").textContent = signedIn ? "Your Account" : "Your Pierre Account";
+  document.getElementById("signedInText").textContent = signedIn ? `Signed in as ${currentUser.email}. Account type: ${currentRole}.` : "";
+  refreshSettingsUI();
+  const settingsLink = document.getElementById("settingsNav");
+  if (signedIn && !settingsLink) {
+    const a = document.createElement("a"); a.id="settingsNav"; a.href="#"; a.textContent="Settings";
+    a.onclick=()=>{showPage("settings");refreshSettingsUI();return false;}; document.querySelector("nav").appendChild(a);
+  } else if (!signedIn && settingsLink) settingsLink.remove();
+  const adminLink = document.getElementById("adminNav");
+  if (currentRole === "owner" && !adminLink) {
+    const a = document.createElement("a"); a.id="adminNav"; a.href="#"; a.textContent="Owner";
+    a.onclick=()=>{showPage("admin");return false;}; document.querySelector("nav").appendChild(a);
+  } else if (currentRole !== "owner" && adminLink) adminLink.remove();
+}
+async function loadProfile() {
+  const {data:{user}} = await supabaseClient.auth.getUser();
+  currentUser = user;
+  currentRole = "viewer";
+  if (user) {
+    const {data,error} = await supabaseClient.from("profiles").select("role,status").eq("id",user.id).single();
+    if (!error && data) {
+      if (data.status === "suspended") {
+        await supabaseClient.auth.signOut(); currentUser=null; currentRole="viewer"; updateAccountUI();
+        setStatus("authStatus","This account has been suspended or banned. Contact Pierre support if you think this is a mistake."); return;
+      }
+      currentRole = data.role;
+    }
+  }
+  updateAccountUI();
+  if (currentRole === "owner") await loadShows();
+  if (user) { await loadCatalog(); await loadContinueWatching(); }
+}
+async function loadShows() {
+  const {data,error} = await supabaseClient.from("shows").select("id,title").order("title");
+  if (error) { setStatus("uploadStatus",error.message); return; }
+  cachedShows = data || [];
+  ["seasonShow","episodeShow"].forEach(id=>{
+    const select=document.getElementById(id);
+    select.innerHTML="";
+    cachedShows.forEach(show=>{const o=document.createElement("option");o.value=show.id;o.textContent=show.title;select.appendChild(o);});
+  });
+  await loadSeasonsForEpisode();
+}
+async function loadSeasonsForEpisode() {
+  const showId=document.getElementById("episodeShow").value;
+  const select=document.getElementById("episodeSeason");
+  select.innerHTML="";
+  if (!showId) return;
+  const {data,error}=await supabaseClient.from("seasons").select("id,season_number,title").eq("show_id",showId).order("season_number");
+  if(error){setStatus("uploadStatus",error.message);return;}
+  (data||[]).forEach(season=>{const o=document.createElement("option");o.value=season.id;o.textContent=season.title || `Season ${season.season_number}`;select.appendChild(o);});
+}
+function renderGenreFilters() {
+  const bar=document.getElementById("genreFilters"); bar.innerHTML="";
+  genres.forEach(genre=>{const b=document.createElement("button");b.type="button";b.className="genre-chip"+(activeGenre===genre?" active":"");b.textContent=genre;b.onclick=()=>{activeGenre=genre;renderGenreFilters();renderCatalogCards();};bar.appendChild(b);});
+}
+function renderCatalogCards() {
+  const catalog=document.getElementById("catalog"); catalog.innerHTML="";
+  const list=cachedEpisodes.filter(ep=>activeGenre==="All" || (ep.seasons?.shows?.genre||"Drama")===activeGenre);
+  if(!list.length){catalog.innerHTML="<p style='color:#aaa'>No titles in this category yet.</p>";return;}
+  list.forEach(episode=>{
+    const card=document.createElement("article");card.className="card";
+    const poster=document.createElement("div");poster.className="poster";poster.textContent="▶";
+    const info=document.createElement("div");info.className="card-info";
+    const title=document.createElement("h3");title.textContent=episode.title;
+    const show=episode.seasons?.shows?.title||"Show"; const genre=episode.seasons?.shows?.genre||"Drama";
+    const desc=document.createElement("p");desc.textContent=`${show} · ${genre} · ${episode.seasons?.title || "Season"} · Episode ${episode.episode_number}`;
+    info.append(title,desc);
+    if(episode.description){const p=document.createElement("p");p.textContent=episode.description;info.append(p);}
+    if(episode.signedUrl){const video=document.createElement("video");video.controls=true;video.autoplay=localStorage.getItem("pierreAutoplay")==="true";video.preload="metadata";video.src=episode.signedUrl;video.style.width="100%";video.style.marginTop="12px";video.addEventListener("timeupdate",()=>saveWatchProgress(episode.id,video.currentTime,video.duration));info.append(video);}
+    card.append(poster,info);catalog.append(card);
+  });
+}
+async function loadCatalog() {
+  const catalog=document.getElementById("catalog");
+  const {data,error}=await supabaseClient.from("episodes").select("id,title,description,video_path,episode_number,season_id,seasons(title,season_number,shows(title,genre))").order("created_at",{ascending:false});
+  if(error){catalog.textContent="Unable to load the catalog. Please try again later.";return;}
+  cachedEpisodes=[];
+  for(const episode of (data||[])){
+    const {data:fileData,error:fileError}=await supabaseClient.storage.from("episodes").createSignedUrl(episode.video_path,3600);
+    if(!fileError && fileData?.signedUrl) cachedEpisodes.push({...episode,signedUrl:fileData.signedUrl});
+  }
+  renderGenreFilters(); renderCatalogCards();
+}
+async function saveWatchProgress(episodeId,position,duration) {
+  if(!currentUser || !duration || !Number.isFinite(position)) return;
+  const now=Date.now(); if(now-(lastProgressSave.get(episodeId)||0)<10000 && position<duration-3) return;
+  lastProgressSave.set(episodeId,now);
+  await supabaseClient.from("watch_progress").upsert({user_id:currentUser.id,episode_id:episodeId,position_seconds:Math.floor(position),duration_seconds:Math.floor(duration),updated_at:new Date().toISOString()},{onConflict:"user_id,episode_id"});
+  if(position>=duration-3) await supabaseClient.from("watch_progress").delete().eq("user_id",currentUser.id).eq("episode_id",episodeId);
+}
+async function loadContinueWatching() {
+  const area=document.getElementById("continueWatching"); area.innerHTML="";
+  const {data,error}=await supabaseClient.from("watch_progress").select("episode_id,position_seconds,duration_seconds,episodes(id,title,description,video_path,episode_number,seasons(title,shows(title,genre)))").eq("user_id",currentUser.id).order("updated_at",{ascending:false}).limit(12);
+  if(error || !data?.length){area.innerHTML="<p style='color:#aaa'>Your unfinished episodes will appear here.</p>";return;}
+  for(const item of data){
+    const ep=item.episodes; if(!ep) continue;
+    const {data:fileData,error:fileError}=await supabaseClient.storage.from("episodes").createSignedUrl(ep.video_path,3600); if(fileError||!fileData?.signedUrl) continue;
+    const card=document.createElement("article");card.className="card";
+    const poster=document.createElement("div");poster.className="poster";poster.textContent="▶";
+    const info=document.createElement("div");info.className="card-info";
+    const title=document.createElement("h3");title.textContent=ep.title;
+    const detail=document.createElement("p");detail.textContent=`${ep.seasons?.shows?.title||"Show"} · ${ep.seasons?.shows?.genre||"Drama"}`;
+    const track=document.createElement("div");track.className="progress-track";const fill=document.createElement("div");fill.className="progress-fill";fill.style.width=Math.min(100,(item.position_seconds/Math.max(1,item.duration_seconds))*100)+"%";track.append(fill);
+    const video=document.createElement("video");video.controls=true;video.autoplay=localStorage.getItem("pierreAutoplay")==="true";video.preload="none";video.src=fileData.signedUrl;video.style.width="100%";video.style.marginTop="12px";
+    video.addEventListener("loadedmetadata",()=>{video.currentTime=Math.min(item.position_seconds,Math.max(0,video.duration-1));});
+    video.addEventListener("timeupdate",()=>saveWatchProgress(ep.id,video.currentTime,video.duration));
+    info.append(title,detail,track,video);card.append(poster,info);area.append(card);
+  }
+  if(!area.children.length) area.innerHTML="<p style='color:#aaa'>Your unfinished episodes will appear here.</p>";
+}
+function friendlyAuthError(error) {
+  const code=String(error.code||"").toLowerCase(); const msg=String(error.message||"").toLowerCase();
+  if(code.includes("user_banned") || msg.includes("banned")) return "This account has been suspended or banned. Contact Pierre support if you believe this is an error.";
+  if(msg.includes("email not confirmed")) return "Your email address has not been confirmed. Check your inbox for the confirmation email.";
+  if(msg.includes("invalid login credentials") || msg.includes("invalid email or password")) return "Email or password incorrect. Check both and try again. If you have never created a Pierre account, choose Create Account. For privacy, the sign-in system does not reveal whether an email is registered.";
+  if(msg.includes("too many requests") || msg.includes("rate limit")) return "Too many attempts. Wait a little while, then try again.";
+  if(msg.includes("network") || msg.includes("fetch")) return "Could not reach the sign-in service. Check your internet connection and try again.";
+  return "We couldn't sign you in: "+error.message;
+}
+document.getElementById("signinForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!supabaseClient)return;
+  setStatus("authStatus","Signing in…");
+  const {error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById("signinEmail").value,password:document.getElementById("signinPassword").value});
+  if(error){setStatus("authStatus",friendlyAuthError(error));return;}
+  setStatus("authStatus","Signed in successfully.");await loadProfile();
+});
+document.getElementById("signupForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!supabaseClient)return;
+  setStatus("authStatus","Creating your account…");
+  const {data,error}=await supabaseClient.auth.signUp({email:document.getElementById("signupEmail").value,password:document.getElementById("signupPassword").value});
+  if(error){setStatus("authStatus",friendlyAuthError(error));return;}
+  setStatus("authStatus",data.session ? "Account created. You are signed in." : "Account created. Check your email to confirm it, then sign in.");
+  await loadProfile();
+});
+document.getElementById("switchAccountButton").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){setStatus("authStatus",error.message);return;}
+  currentUser=null;currentRole="viewer";updateAccountUI();document.getElementById("signinEmail").value="";document.getElementById("signinPassword").value="";setStatus("authStatus","Signed out. Sign in with another account or create a new one.");
+});
+document.getElementById("signoutButton").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){setStatus("authStatus",error.message);return;}
+  currentUser=null;currentRole="viewer";updateAccountUI();setStatus("authStatus","You have signed out.");
+});
+document.getElementById("settingsSwitchAccount").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.auth.signOut(); if(error){setStatus("settingsStatus",error.message);return;}
+  currentUser=null;currentRole="viewer";updateAccountUI();setStatus("authStatus","Signed out. Sign in with another account.");showPage("account");
+});
+document.getElementById("settingsSignOut").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.auth.signOut(); if(error){setStatus("settingsStatus",error.message);return;}
+  currentUser=null;currentRole="viewer";updateAccountUI();setStatus("authStatus","You have signed out.");showPage("home");
+});
+document.getElementById("themeSetting").addEventListener("change",e=>applyTheme(e.target.value));
+document.getElementById("autoplaySetting").addEventListener("change",e=>{
+  try { localStorage.setItem("pierreAutoplay",String(e.target.checked)); setStatus("settingsStatus",e.target.checked?"Autoplay enabled on this browser.":"Autoplay disabled."); }
+  catch (_) { setStatus("settingsStatus","Your browser did not allow saving this preference."); }
+});
+document.getElementById("changePasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault(); if(!currentUser){setStatus("settingsStatus","Please sign in first.");return;}
+  const password=document.getElementById("newPassword").value;
+  if(password!==document.getElementById("confirmNewPassword").value){setStatus("settingsStatus","The passwords do not match.");return;}
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error){setStatus("settingsStatus","Password could not be changed: "+error.message);return;}
+  e.target.reset();setStatus("settingsStatus","Your password has been changed.");
+});
+document.getElementById("changeEmailForm").addEventListener("submit",async e=>{
+  e.preventDefault(); if(!currentUser){setStatus("settingsStatus","Please sign in first.");return;}
+  const email=document.getElementById("newEmail").value.trim();
+  const {error}=await supabaseClient.auth.updateUser({email});
+  if(error){setStatus("settingsStatus","Email change could not be requested: "+error.message);return;}
+  e.target.reset();setStatus("settingsStatus","Check your email inboxes for confirmation links to complete the email change.");
+});
+document.getElementById("clearHistoryButton").addEventListener("click",async()=>{
+  if(!currentUser)return;
+  if(!confirm("Clear all Continue Watching progress for this account? This cannot be undone."))return;
+  const {error}=await supabaseClient.from("watch_progress").delete().eq("user_id",currentUser.id);
+  if(error){setStatus("settingsStatus","Could not clear history: "+error.message);return;}
+  await loadContinueWatching();setStatus("settingsStatus","Your Continue Watching history has been cleared.");
+});
+
+document.getElementById("showForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(currentRole!=="owner")return;
+  const {error}=await supabaseClient.from("shows").insert({title:document.getElementById("showTitle").value.trim(),description:document.getElementById("showDescription").value.trim(),genre:document.getElementById("showGenre").value});
+  if(error){setStatus("uploadStatus",error.message);return;}
+  e.target.reset();setStatus("uploadStatus","Show created.");await loadShows();
+});
+document.getElementById("seasonForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(currentRole!=="owner")return;
+  const {error}=await supabaseClient.from("seasons").insert({show_id:document.getElementById("seasonShow").value,season_number:Number(document.getElementById("seasonNumber").value),title:document.getElementById("seasonTitle").value.trim()});
+  if(error){setStatus("uploadStatus",error.message);return;}
+  e.target.reset();setStatus("uploadStatus","Season created.");await loadShows();
+});
+document.getElementById("episodeShow").addEventListener("change",loadSeasonsForEpisode);
+document.getElementById("episodeForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(currentRole!=="owner")return;
+  const file=document.getElementById("episodeFile").files[0];
+  if(!file)return;
+  if(file.size>2*1024*1024*1024){setStatus("uploadStatus","Please choose a video smaller than 2 GB.");return;}
+  setStatus("uploadStatus","Uploading video…");
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=`${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+  const {error:uploadError}=await supabaseClient.storage.from("episodes").upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError){setStatus("uploadStatus",uploadError.message);return;}
+  const {error}=await supabaseClient.from("episodes").insert({season_id:document.getElementById("episodeSeason").value,title:document.getElementById("episodeTitle").value.trim(),episode_number:Number(document.getElementById("episodeNumber").value),description:document.getElementById("episodeDescription").value.trim(),video_path:path});
+  if(error){await supabaseClient.storage.from("episodes").remove([path]);setStatus("uploadStatus",error.message);return;}
+  e.target.reset();setStatus("uploadStatus","Episode uploaded and saved.");await loadSeasonsForEpisode();await loadCatalog();
+});
+(async function init(){
+  let savedTheme="dark", savedAutoplay=false;
+  try { savedTheme=localStorage.getItem("pierreTheme")||"dark"; savedAutoplay=localStorage.getItem("pierreAutoplay")==="true"; } catch (_) {}
+  applyTheme(savedTheme);
+  document.getElementById("autoplaySetting").checked=savedAutoplay;
+  if(!backendConfigured()){
+    setStatus("authStatus","Setup required: connect a Supabase project and add its Project URL and anon key in this file. Account features will work after setup.");
+    return;
+  }
+  const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  script.onload=async()=>{
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    supabaseClient.auth.onAuthStateChange(()=>{setTimeout(loadProfile,0);});
+    await loadProfile();
+  };
+  script.onerror=()=>setStatus("authStatus","Could not load the account service. Check your internet connection.");
+  document.head.appendChild(script);
+})();
+</script>
+</body>
+</html>
