@@ -76,6 +76,15 @@ body[data-theme="light"] .genre-chip{background:#eee8f7;color:#352b45;border-col
       <label for="signinPassword">Password</label><input id="signinPassword" type="password" autocomplete="current-password" required placeholder="Password">
       <button class="btn" type="submit">Sign In</button>
     </form>
+    <p style="margin-top:12px">
+  <a href="#" id="forgotPasswordLink" style="color:#d946ef">Forgot password?</a>
+</p>
+
+<form id="resetPasswordForm" hidden style="margin-top:18px">
+  <label for="resetEmail">Email address</label>
+  <input id="resetEmail" type="email" required placeholder="Your account email">
+  <button class="btn" type="submit">Send Reset Link</button>
+</form>
     <div class="notice">New to Pierre? Create an account below.</div>
     <form id="signupForm" style="margin-top:18px">
       <label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="Email address">
@@ -86,6 +95,17 @@ body[data-theme="light"] .genre-chip{background:#eee8f7;color:#352b45;border-col
   <div id="signedInPanel" hidden>
     <p id="signedInText"></p><button class="btn secondary" id="switchAccountButton" type="button">Switch Account</button> <button class="btn secondary" id="signoutButton" type="button">Sign Out</button>
   </div>
+  <div id="recoveryPasswordPanel" hidden style="margin-top:18px">
+  <form id="recoveryPasswordForm">
+    <label for="recoveryPassword">New password</label>
+    <input id="recoveryPassword" type="password" minlength="8" required placeholder="At least 8 characters">
+
+    <label for="recoveryPasswordConfirm">Confirm new password</label>
+    <input id="recoveryPasswordConfirm" type="password" minlength="8" required placeholder="Re-enter password">
+
+    <button class="btn" type="submit">Save New Password</button>
+  </form>
+</div>
   <p class="status" id="authStatus" role="status" aria-live="polite"></p>
 </div></section>
 <section id="settings" class="page"><div class="panel">
@@ -377,12 +397,83 @@ document.getElementById("episodeForm").addEventListener("submit",async e=>{
   const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
   script.onload=async()=>{
     supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-    supabaseClient.auth.onAuthStateChange(()=>{setTimeout(loadProfile,0);});
+supabaseClient.auth.onAuthStateChange((event)=>{
+  setTimeout(async()=>{
     await loadProfile();
+
+    if(event==="PASSWORD_RECOVERY"){
+      showPage("account");
+      document.getElementById("authForms").hidden=true;
+      document.getElementById("signedInPanel").hidden=true;
+      document.getElementById("recoveryPasswordPanel").hidden=false;
+      document.getElementById("accountHeading").textContent="Reset your password";
+    }
+  },0);
+});    await loadProfile();
   };
   script.onerror=()=>setStatus("authStatus","Could not load the account service. Check your internet connection.");
   document.head.appendChild(script);
 })();
+  document.getElementById("forgotPasswordLink").addEventListener("click",e=>{
+  e.preventDefault();
+  document.getElementById("resetPasswordForm").hidden=false;
+  document.getElementById("resetEmail").value=document.getElementById("signinEmail").value;
+  setStatus("authStatus","Enter your account email and we'll send a password-reset link.");
+});
+
+document.getElementById("resetPasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!supabaseClient){
+    setStatus("authStatus","Password recovery is unavailable right now.");
+    return;
+  }
+
+  const email=document.getElementById("resetEmail").value.trim();
+  setStatus("authStatus","Sending your password-reset email…");
+
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+    redirectTo:"https://jasonpl420-spec.github.io/Pierre/"
+  });
+
+  if(error){
+    setStatus("authStatus","We couldn't send the reset email: "+friendlyAuthError(error));
+    return;
+  }
+
+  setStatus("authStatus","If an account uses that email, a password-reset link has been sent. Check your inbox.");
+});
+
+document.getElementById("recoveryPasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!supabaseClient)return;
+
+  const password=document.getElementById("recoveryPassword").value;
+  const confirm=document.getElementById("recoveryPasswordConfirm").value;
+
+  if(password.length<8){
+    setStatus("authStatus","Choose a password with at least 8 characters.");
+    return;
+  }
+
+  if(password!==confirm){
+    setStatus("authStatus","The passwords do not match.");
+    return;
+  }
+
+  setStatus("authStatus","Saving your new password…");
+
+  const {error}=await supabaseClient.auth.updateUser({password});
+
+  if(error){
+    setStatus("authStatus","Password could not be updated: "+friendlyAuthError(error));
+    return;
+  }
+
+  e.target.reset();
+  document.getElementById("recoveryPasswordPanel").hidden=true;
+  setStatus("authStatus","Your password has been reset. Your Pierre account and owner permissions are unchanged.");
+  await loadProfile();
+});
 </script>
 </body>
 </html>
