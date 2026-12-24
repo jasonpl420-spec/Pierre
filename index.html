@@ -70,8 +70,13 @@ body[data-theme="light"] .genre-chip{background:#eee8f7;color:#352b45;border-col
 <button class="btn">Send Message</button></form></div></section>
 <section id="account" class="page"><div class="panel">
   <h2 id="accountHeading">Your Pierre Account</h2><p id="accountIntro">Sign in or create a free account to get started.</p>
-  <div id="authForms">
-    <form id="signinForm">
+<div id="authForms">
+  <div class="auth-tabs">
+    <button class="btn" id="loginTab" type="button">Log In</button>
+    <button class="btn secondary" id="signupTab" type="button">Create Account</button>
+  </div> 
+  <div id="loginPanel">
+  <form id="signinForm">
       <label for="signinEmail">Email address</label><input id="signinEmail" type="email" autocomplete="email" required placeholder="Email address">
       <label for="signinPassword">Password</label><input id="signinPassword" type="password" autocomplete="current-password" required placeholder="Password">
       <button class="btn" type="submit">Sign In</button>
@@ -85,12 +90,15 @@ body[data-theme="light"] .genre-chip{background:#eee8f7;color:#352b45;border-col
   <input id="resetEmail" type="email" required placeholder="Your account email">
   <button class="btn" type="submit">Send Reset Link</button>
 </form>
+    </div>
+  <div id="signupPanel" hidden>
     <div class="notice">New to Pierre? Create an account below.</div>
     <form id="signupForm" style="margin-top:18px">
       <label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="Email address">
       <label for="signupPassword">Create password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
       <button class="btn" type="submit">Create Account</button>
     </form>
+    </div>
   </div>
   <div id="signedInPanel" hidden>
     <p id="signedInText"></p><button class="btn secondary" id="switchAccountButton" type="button">Switch Account</button> <button class="btn secondary" id="signoutButton" type="button">Sign Out</button>
@@ -473,6 +481,19 @@ document.getElementById("recoveryPasswordForm").addEventListener("submit",async 
   document.getElementById("recoveryPasswordPanel").hidden=true;
   setStatus("authStatus","Your password has been reset. Your Pierre account and owner permissions are unchanged.");
   await loadProfile();
+});
+document.getElementById("loginTab").addEventListener("click",()=>{
+  document.getElementById("loginPanel").hidden=false;
+  document.getElementById("signupPanel").hidden=true;
+  document.getElementById("loginTab").classList.remove("secondary");
+  document.getElementById("signupTab").classList.add("secondary");
+});
+
+document.getElementById("signupTab").addEventListener("click",()=>{
+  document.getElementById("loginPanel").hidden=true;
+  document.getElementById("signupPanel").hidden=false;
+  document.getElementById("signupTab").classList.remove("secondary");
+  document.getElementById("loginTab").classList.add("secondary");
 });
 </script>
 </body>
