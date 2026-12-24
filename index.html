@@ -78,8 +78,11 @@ body[data-theme="light"] .genre-chip{background:#eee8f7;color:#352b45;border-col
   <div id="loginPanel">
   <form id="signinForm">
       <label for="signinEmail">Email address</label><input id="signinEmail" type="email" autocomplete="email" required placeholder="Email address">
-      <label for="signinPassword">Password</label><input id="signinPassword" type="password" autocomplete="current-password" required placeholder="Password">
-      <button class="btn" type="submit">Sign In</button>
+<label for="signinPassword">Password</label>
+<div>
+  <input id="signinPassword" type="password" autocomplete="current-password" required placeholder="Password">
+  <button type="button" id="toggleSigninPassword">Show</button>
+</div>      <button class="btn" type="submit">Sign In</button>
     </form>
     <p style="margin-top:12px">
   <a href="#" id="forgotPasswordLink" style="color:#d946ef">Forgot password?</a>
@@ -494,6 +497,12 @@ document.getElementById("signupTab").addEventListener("click",()=>{
   document.getElementById("signupPanel").hidden=false;
   document.getElementById("signupTab").classList.remove("secondary");
   document.getElementById("loginTab").classList.add("secondary");
+});
+  document.getElementById("toggleSigninPassword").addEventListener("click",()=>{
+  const password=document.getElementById("signinPassword");
+  const visible=password.type==="text";
+  password.type=visible?"password":"text";
+  document.getElementById("toggleSigninPassword").textContent=visible?"Show":"Hide";
 });
 </script>
 </body>
